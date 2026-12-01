@@ -4,7 +4,7 @@ import { MainLayout } from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import { Branches, BranchDetail } from './pages/Branches'
-import { Products } from './pages/Products'
+import { Products, ProductDetail } from './pages/Products'
 import { Ingredients } from './pages/Ingredients'
 import { Recipes, RecipeDetail } from './pages/Recipes'
 import { Invoices, InvoiceDetail } from './pages/Invoices'
@@ -25,7 +25,7 @@ function Routing() {
       <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
       <Route path="/dashboard" element={<Dashboard/>}/>
       <Route path="/branches" element={<Branches/>}/><Route path="/branches/:id" element={<BranchDetail/>}/>
-      <Route path="/products" element={<Products/>}/>
+      <Route path="/products" element={<Products/>}/><Route path="/products/:id" element={<ProductDetail/>}/>
       <Route path="/ingredients" element={<Ingredients/>}/>
       <Route path="/recipes" element={<Recipes/>}/><Route path="/recipes/:id" element={<RecipeDetail/>}/>
       <Route path="/inventory" element={<Inventory/>}/>

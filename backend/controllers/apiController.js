@@ -62,6 +62,14 @@ async function cancelInvoice(req, res, next) {
   }
 }
 
+async function invoiceById(req, res, next) {
+  try {
+    res.json(await service.invoiceById(req.params.id));
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function systemUsers(req, res, next) {
   if (!requireRole(req, res, ['ROLE_CAFE_BANQL', 'ROLE_CAFE_QUANLY', 'DBA'])) return;
   try {
@@ -125,12 +133,17 @@ async function healthDb(req, res) {
 const handlers = {
   dashboard: (req, res) => service.dashboard(req.query.from, req.query.to),
   branches: () => service.branches(),
+  branchById: req => service.branchById(req.params.id),
   products: () => service.products(),
+  productById: req => service.productById(req.params.id),
   employees: () => service.employees(),
+  employeeById: req => service.employeeById(req.params.id),
   customers: () => service.customers(),
+  customerById: req => service.customerById(req.params.id),
   invoices: () => service.invoices(),
   ingredients: () => service.ingredients(),
   recipes: () => service.recipes(),
+  recipeById: req => service.recipeById(req.params.id),
   reports: (req) => service.reports(req.params.type)
 };
 
@@ -140,6 +153,7 @@ module.exports = {
   login,
   logout,
   cancelInvoice,
+  invoiceById,
   systemUsers,
   saveProduct,
   deleteProduct,

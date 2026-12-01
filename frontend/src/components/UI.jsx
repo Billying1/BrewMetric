@@ -41,3 +41,9 @@ export function StatCard({ label, value, change, icon:Icon }) {
 export function BackLink({ to, label }) {
   return <Link to={to} className="btn"><ChevronLeft size={16}/>{label || 'Quay lại'}</Link>
 }
+export function DetailState({ status, error, to }) {
+  if (status === 'loading') return <div className="page"><BackLink to={to}/>Đang tải dữ liệu...</div>
+  if (status === 'notFound') return <div className="page"><BackLink to={to}/>Không tìm thấy dữ liệu</div>
+  if (status === 'error') return <div className="page"><BackLink to={to}/><div className="mode-banner mode-error">{error}</div></div>
+  return null
+}

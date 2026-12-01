@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Plus, Eye, Pencil } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { PageHeader, SearchBar, StatusBadge, DataTable, Modal, ConfirmDialog, Pagination, BackLink } from '../components/UI'
+import { PageHeader, SearchBar, StatusBadge, DataTable, Modal, ConfirmDialog, Pagination, BackLink, DetailState } from '../components/UI'
 import { formatVND } from '../utils/format'
-import { invoiceTotal } from '../data/mockData'
+import { api } from '../services/api'
+import { useEntityDetail } from '../hooks/useEntityDetail'
 
 export function Branches() {
   const { branches,saveBranch,deleteBranch,dbStatus }=useApp(), [search,setSearch]=useState(''), [page,setPage]=useState(1), [modal,setModal]=useState(false), [edit,setEdit]=useState(null), [confirm,setConfirm]=useState(null)
@@ -30,12 +31,13 @@ export function Branches() {
 }
 
 export function BranchDetail(){
- const {id}=useParams(), {branches,invoices,employees}=useApp(), [tab,setTab]=useState('Overview'), branch=branches.find(b=>b.id===id)
- if(!branch)return <div className="page"><BackLink to="/branches"/>Không tìm thấy chi nhánh</div>
- const related=invoices.filter(i=>i.branchId===id)
+ const {id}=useParams(), [tab,setTab]=useState('Overview')
+ const detail=useEntityDetail(api.branch,id)
+ if(detail.status!=='success')return <DetailState status={detail.status} error={detail.error} to="/branches"/>
+ const branch=detail.data, related=branch.invoices
  return <div className="page"><PageHeader title={branch.name} subtitle={`Mã chi nhánh ${branch.id}`} actions={<BackLink to="/branches" label="Quay lại"/>}/><div className="card"><div className="tabs"><button className={`tab ${tab==='Overview'?'active':''}`} onClick={()=>setTab('Overview')}>Tổng quan</button><button className={`tab ${tab==='Invoices'?'active':''}`} onClick={()=>setTab('Invoices')}>Hóa đơn</button><button className={`tab ${tab==='Employees'?'active':''}`} onClick={()=>setTab('Employees')}>Nhân viên</button></div>
- {tab==='Overview'&&<div className="detail-info"><div><div className="info-label">Địa chỉ</div><div className="info-value">{branch.address}</div></div><div><div className="info-label">Khu vực</div><div className="info-value">{branch.region}</div></div><div><div className="info-label">Trạng thái</div><StatusBadge status={branch.status}/></div><div><div className="info-label">Doanh thu</div><div className="info-value">{formatVND(related.reduce((s,i)=>s+invoiceTotal(i),0))}</div></div></div>}
- {tab==='Invoices'&&<DataTable columns={[{key:'id',label:'Mã',render:r=><Link className="row-link" to={`/invoices/${r.id}`}>{r.id}</Link>},{key:'date',label:'Ngày'},{key:'total',label:'Tổng tiền',render:r=>formatVND(invoiceTotal(r))},{key:'status',label:'Trạng thái',render:r=><StatusBadge status={r.status}/>}]} rows={related}/>}
- {tab==='Employees'&&<DataTable columns={[{key:'id',label:'Mã'},{key:'name',label:'Họ tên',render:r=><Link className="row-link" to={`/employees/${r.id}`}>{r.name}</Link>},{key:'position',label:'Vị trí'},{key:'status',label:'Trạng thái',render:r=><StatusBadge status={r.status}/>}]} rows={employees.filter(e=>e.branchId===id)} />}
+ {tab==='Overview'&&<div className="detail-info"><div><div className="info-label">Địa chỉ</div><div className="info-value">{branch.address}</div></div><div><div className="info-label">Khu vực</div><div className="info-value">{branch.region}</div></div><div><div className="info-label">Trạng thái</div><StatusBadge status={branch.status}/></div><div><div className="info-label">Doanh thu</div><div className="info-value">{formatVND(related.reduce((sum,invoice)=>sum+(invoice.total||0),0))}</div></div></div>}
+ {tab==='Invoices'&&<DataTable columns={[{key:'id',label:'Mã',render:r=><Link className="row-link" to={`/invoices/${r.id}`}>{r.id}</Link>},{key:'date',label:'Ngày'},{key:'total',label:'Tổng tiền',render:r=>formatVND(r.total)},{key:'status',label:'Trạng thái',render:r=><StatusBadge status={r.status}/>}]} rows={related} empty="Chi nhánh chưa có hóa đơn"/>}
+ {tab==='Employees'&&<DataTable columns={[{key:'id',label:'Mã'},{key:'name',label:'Họ tên',render:r=><Link className="row-link" to={`/employees/${r.id}`}>{r.name}</Link>},{key:'position',label:'Vị trí'}]} rows={branch.employees} empty="Chi nhánh chưa có nhân viên"/>}
  </div></div>
 }

@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useParams,Link } from 'react-router-dom'
 import { Plus,Pencil,Eye } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { PageHeader,SearchBar,DataTable,Modal,ConfirmDialog,BackLink } from '../components/UI'
+import { PageHeader,SearchBar,DataTable,Modal,ConfirmDialog,DetailState,BackLink } from '../components/UI'
+import { api } from '../services/api'
+import { useEntityDetail } from '../hooks/useEntityDetail'
 
 export function Employees(){
  const {employees,branches,saveEmployee,deleteEmployee,dbStatus}=useApp(),[search,setSearch]=useState(''),[modal,setModal]=useState(false),[edit,setEdit]=useState(null),[confirm,setConfirm]=useState(null)
@@ -14,7 +16,8 @@ export function Employees(){
  <Modal open={modal} title={edit?.id?'Chỉnh sửa nhân viên':'Thêm nhân viên'} onClose={()=>setModal(false)} footer={<><button className="btn" onClick={()=>setModal(false)}>Hủy</button><button className="btn btn-primary" onClick={save}>Lưu</button></>}><form className="modal-body" onSubmit={save}><div className="form-grid"><div className="form-group full"><label className="form-label">Họ tên *</label><input className="form-input" value={edit?.name||''} onChange={e=>setEdit({...edit,name:e.target.value})}/></div><div className="form-group"><label className="form-label">Chi nhánh</label><select className="form-select" value={edit?.branchId||''} onChange={e=>setEdit({...edit,branchId:e.target.value})}>{branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></div><div className="form-group"><label className="form-label">Chức vụ *</label><input className="form-input" value={edit?.position||''} onChange={e=>setEdit({...edit,position:e.target.value})}/></div></div></form></Modal><ConfirmDialog open={!!confirm} message={`Xóa nhân viên ${confirm?.name}?`} onCancel={()=>setConfirm(null)} onConfirm={()=>{deleteEmployee(confirm.id);setConfirm(null)}}/></div>
 }
 export function EmployeeDetail(){
- const {id}=useParams(),{employees,branches}=useApp(),employee=employees.find(e=>e.id===id),branch=branches.find(b=>b.id===employee?.branchId)
- if(!employee)return <div className="page"><BackLink to="/employees"/>Không tìm thấy nhân viên</div>
- return <div className="page"><PageHeader title={employee.name} subtitle={`Mã nhân viên ${employee.id}`} actions={<BackLink to="/employees"/>}/><div className="card detail-info"><div><div className="info-label">Chi nhánh</div><Link className="row-link" to={`/branches/${branch?.id}`}>{branch?.name}</Link></div><div><div className="info-label">Chức vụ</div><div className="info-value">{employee.position}</div></div></div></div>
+ const {id}=useParams(),detail=useEntityDetail(api.employee,id)
+ if(detail.status!=='success')return <DetailState status={detail.status} error={detail.error} to="/employees"/>
+ const employee=detail.data
+ return <div className="page"><PageHeader title={employee.name} subtitle={`Mã nhân viên ${employee.id}`} actions={<BackLink to="/employees"/>}/><div className="card detail-info"><div><div className="info-label">Chi nhánh</div><Link className="row-link" to={`/branches/${employee.branchId}`}>{employee.branchName}</Link></div><div><div className="info-label">Chức vụ</div><div className="info-value">{employee.position}</div></div></div></div>
 }

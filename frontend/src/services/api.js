@@ -15,7 +15,9 @@ async function request(path, options = {}) {
 
   const body = await response.json().catch(() => ({ error: 'Phản hồi máy chủ không hợp lệ' }));
   if (!response.ok) {
-    throw new Error(body.error || `Request failed (${response.status})`);
+    const error = new Error(body.error || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   return body;
 }
@@ -27,12 +29,18 @@ export const api = {
   healthDb: () => request('/api/health/db'),
   dashboard: params => request(`/api/dashboard${params ? `?${new URLSearchParams(params)}` : ''}`),
   branches: () => request('/api/branches'),
+  branch: id => request(`/api/branches/${encodeURIComponent(id)}`),
   products: () => request('/api/products'),
+  product: id => request(`/api/products/${encodeURIComponent(id)}`),
   employees: () => request('/api/employees'),
+  employee: id => request(`/api/employees/${encodeURIComponent(id)}`),
   customers: () => request('/api/customers'),
+  customer: id => request(`/api/customers/${encodeURIComponent(id)}`),
   invoices: () => request('/api/invoices'),
+  invoice: id => request(`/api/invoices/${encodeURIComponent(id)}`),
   ingredients: () => request('/api/ingredients'),
   recipes: () => request('/api/recipes'),
+  recipe: id => request(`/api/recipes/${encodeURIComponent(id)}`),
   reports: type => request(`/api/reports/${encodeURIComponent(type)}`),
   systemUsers: () => request('/api/system/users'),
   cancelInvoice: id => request(`/api/invoices/${encodeURIComponent(id)}/cancel`, { method:'POST' }),
